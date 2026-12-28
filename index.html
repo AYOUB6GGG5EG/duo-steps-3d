@@ -160,6 +160,8 @@ html,body{overscroll-behavior:none!important;background:#0c1520!important;-webki
 </div>
 
 <div id="social" lang="en">
+ <div id="connected" dir="rtl" lang="ar" role="status" hidden></div>
+ <button id="song" type="button" title="Serenade" aria-label="Serenade" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 23V8l15-4v15M12 12l15-4"/><ellipse cx="8" cy="24" rx="4" ry="3"/><ellipse cx="23" cy="20" rx="4" ry="3"/><path d="M5 4v7M1.5 7.5h7"/></svg><span>Serenade</span></button>
  <button id="wedding" type="button" title="Wedding" aria-label="Wedding" hidden><svg viewBox="0 0 32 32"><path fill="#9fedff" stroke="#fff" stroke-width="1.3" d="M9.5 6.5 13 2h6l3.5 4.5-6.5 6-6.5-6Z"/><path d="M10 6.5h12M14 3l2 9 2-9" stroke="#428397" stroke-width=".88"/><path stroke="#ffdc87" stroke-width="3" d="M19 11a9.4 9.4 0 1 1-6 0"/><path d="M26 3v6m-3-3h6M6 8v4m-2-2h4" stroke="#ffffec"/></svg><span>Wedding</span></button>
  <div id="label0" class="actorTag" hidden><div class="words" id="words0" dir="auto" hidden></div><div class="name">Ayoub <em id="status0"></em></div></div>
  <div id="label1" class="actorTag" hidden><div class="words" id="words1" dir="auto" hidden></div><div class="name">Kawter <em id="status1"></em></div></div>
@@ -168,10 +170,12 @@ html,body{overscroll-behavior:none!important;background:#0c1520!important;-webki
  <div id="chatShield"></div>
  <div id="chatPanel" hidden>
   <header><b id="chatName"></b><span id="chatState"></span><button id="shareRoom" title="Copy room link" aria-label="Copy room link"><svg viewBox="0 0 24 24"><path d="m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3"/></svg></button><button id="dismiss" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div id="roomHint" dir="rtl" lang="ar" hidden>تأكدا من تطابق رقم الغرفة، أو شاركا الرابط الكامل من زرّ الرابط.</div>
   <div id="chatLog" role="log" aria-live="polite"></div>
   <form id="composer"><input dir="auto" id="say" name="message" maxlength="100" placeholder="Message…" aria-label="Message" enterkeyhint="send" autocomplete="off"><button type="submit" id="sendChat" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="m2 4 20 8-20 8 4-8zm4 8h16"/></svg></button></form>
  </div>
 </div>
+<div id="songLines" dir="rtl" lang="ar" hidden><div id="songText"></div><div class="lyricBar"><i id="lyricTime"></i></div></div>
 
 </main>
 <style>
@@ -281,6 +285,42 @@ html,body{overscroll-behavior:none!important;background:#0c1520!important;-webki
 #stage.chatting #chatShield{pointer-events:auto;position:absolute;inset:0;background:#06081530}
 #stage.chatting #chatPanel{bottom:5px}
 #stage.chatting.tall #chatPanel{width:min(410px,89%)}
+#inviteTools{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#inviteTools button{font-size:12px;padding:7px 0;border:none;background:none;color:#ffe3ec}
+#inviteTools #pasteInvite{text-decoration:underline;text-underline-offset:3px}
+#roomName{font:600 12px 'Segoe UI',Arial;letter-spacing:.05em;color:#f5c6a7;text-align:center}
+#social #song{position:absolute;left:max(3.4%,env(safe-area-inset-left));top:calc(4% + 242px);border:1px solid #c3a3ffee;color:#f7edff;background:linear-gradient(130deg,#56377bf7,#192041ee);height:40px;gap:7px;padding:0 12px;border-radius:24px;font-weight:700;box-shadow:0 1px 11px #1b112ab3}
+#song svg{width:23px;height:23px;color:#ffc9ff}
+#stage.phone #song{left:calc(max(2.5%,env(safe-area-inset-left)) + 212px);top:calc(3.4% + 42px);width:44px;height:42px;padding:0}
+#stage.phone #song span{display:none}
+#stage.compact #song{height:37px;top:calc(3.4% + 34px)}
+#stage.narrow #song{left:max(2.5%,env(safe-area-inset-left));top:calc(3.4% + 91px)}
+#stage.narrow.compact #song{top:calc(3.4% + 78px)}
+#stage.chatting #song{visibility:hidden}
+#social #song:active{transform:scale(.94);background:#714993}
+#connected{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);border:1px solid #81e8be82;background:#082c29ef;color:#d8ffe3;font:bold clamp(13px,2.2vh,16px) 'Segoe UI',Arial;padding:8px 16px;border-radius:25px;box-shadow:0 5px 32px #0005;white-space:nowrap}
+#stage.chatting #connected{display:none}
+#roomHint,.connectionLine{font:13px/1.5 'Segoe UI',Arial;text-align:center;padding:5px 8px;color:#ffd097}
+.connectionLine{color:#97f5ca}
+.actorTag{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#stage.chatting .actorTag{pointer-events:none}
+#social #chatPanel header,#composer{flex-shrink:0}
+#chatPanel.short header{padding:0 7px}
+#chatPanel.short #composer{padding:4px 7px}
+#chatPanel.short #say{padding:7px 12px}
+#chatPanel.short #roomHint{display:none}
+#chatPanel.short #chatLog{padding:0 11px}
+#chatPanel.short #sendChat{width:35px;height:35px}
+#say,#username{user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#chatState{font-size:11px}
+#songLines{position:absolute;inset:auto 0 0;z-index:8;text-align:center;padding:7% 0 max(3%,env(safe-area-inset-bottom));pointer-events:none;color:white;background:linear-gradient(transparent,#130d26b8);text-shadow:0 2px 6px #150829;font:600 clamp(18px,calc(var(--stage-h,560px)*.05),36px)/1.65 'Segoe UI',Tahoma,Arial}
+#songText span{display:inline-block;transition:color .18s,transform .24s}
+#songText span.sung{color:#ffe3aa}
+#songText span.now{color:#ffdc8a;transform:translateY(-.09em);text-shadow:0 0 16px #fd906290}
+.lyricBar{height:2px;width:16%;margin:5px auto 0;background:#fff2;border-radius:2px}
+#lyricTime{display:block;width:100%;height:100%;background:#ffdc96;transform-origin:right;box-shadow:0 0 7px #ffe7aa}
+#songLines[hidden]{display:none}
+@media(max-height:380px){#songLines{padding-bottom:10px}}
 </style>
 <section id="welcome" lang="en">
  <form id="entry" autocomplete="off">
@@ -291,7 +331,9 @@ html,body{overscroll-behavior:none!important;background:#0c1520!important;-webki
    <div class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><input id="username" name="username" placeholder="Enter your username" maxlength="24" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required></div>
    <div id="entryError" role="alert"></div>
    <button id="enterGame" type="submit" disabled>Enter game <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
-   <button id="copyInvite" type="button"><svg viewBox="0 0 24 24"><path d="m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3"/></svg><span id="copyText">Copy room link</span></button>
+   <div id="inviteTools"><button id="copyInvite" type="button"><svg viewBox="0 0 24 24"><path d="m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3"/></svg><span id="copyText">Copy room link</span></button>
+   <button id="pasteInvite" type="button">Join with link</button></div>
+   <span id="roomName"></span>
   </div>
  </form>
 </section>
@@ -1593,6 +1635,7 @@ function updateScreen(){
  stage.style.transform=turned?'translateX('+w+'px) rotate(90deg)':'none';
  stage.style.setProperty('--stage-h',sh+'px');stage.classList.toggle('phone',phone);stage.classList.toggle('tall',turned);
  stage.classList.toggle('compact',sh<337||sw<650);
+ stage.classList.toggle('narrow',sw<700);
  ui('combatUI').style.setProperty('--u',clamp(min(sh*.135,sw*.069),42,69)+'px');
 }
 function screenPoint(ev){
@@ -2350,8 +2393,9 @@ const lipDetails=[skull,head].map((root,i)=>{
 });
 function startTrip(local=true,kind='rose'){
  if(trip.running)return;
- if(kind==='wedding'&&duo.me!==(local?0:1))return;
+ if((kind==='wedding'||kind==='song')&&duo.me!==(local?0:1))return;
  trip.wedding=kind==='wedding';
+ trip.song=kind==='song';
  if(local)sendEvent(kind);closeChat();
  release();
  trip.running=true;trip.stage='leaving';trip.paused=null;
@@ -2361,20 +2405,22 @@ function startTrip(local=true,kind='rose'){
 }
 function enterGarden(){
  if(!trip.place)trip.place=makeTerrace();
+ if(trip.song&&!trip.harbor)trip.harbor=makeHarbor();
  if(trip.wedding){
   if(!trip.hall)trip.hall=buildWedding();
   trip.hall.dress(true);
  }
  for(const a of actors){
-  (trip.wedding?trip.hall:trip.place).view.add(a.root);a.root.visible=true;
+  (trip.song?trip.harbor:trip.wedding?trip.hall:trip.place).view.add(a.root);a.root.visible=true;
   for(const item of a.items)item.visible=false;
  }
  indicators.forEach(p=>p.circle.visible=false);
- trip.stage='garden';if(trip.wedding)ceremony(0);else romance(0);
+ trip.stage='garden';if(trip.song)serenade(0);else if(trip.wedding)ceremony(0);else romance(0);
  // Do not count first-time shader compilation as part of the animation.
  trip.start=performance.now();
 }
 function returnToRoom(now){
+ if(trip.song){trip.harbor.mouth.visible=false;ui('songLines').hidden=true;}
  if(trip.wedding)trip.hall.dress(false);
  trip.stage='return';trip.start=now;
  time=trip.originalTime;
@@ -2403,9 +2449,9 @@ function tripTick(now){
  if(trip.stage==='leaving'){
   cover.opacity=smooth(t/.43);if(t>=.43)enterGarden();
  }else if(trip.stage==='garden'){
-  const end=trip.wedding?weddingEnd:returnAt;
+  const end=trip.song?songEnd:trip.wedding?weddingEnd:returnAt;
   cover.opacity=max(1-smooth(t/.63),smooth((t-end)/.68));
-  if(trip.wedding)ceremony(t);else romance(t);
+  if(trip.song)serenade(t);else if(trip.wedding)ceremony(t);else romance(t);
   if(t>=end+.68)returnToRoom(now);
  }else{
   cover.opacity=1-smooth(t/.49);
@@ -2815,101 +2861,480 @@ function ceremony(t){
  camera.lookAt(focus);camera.updateMatrixWorld();renderer.render(view,camera);
 }
 
-// Each invitation holds a random room secret in the fragment. Nothing in the
-// MQTT topic, client ID, or last will contains a name, invite, or plaintext.
+// A silent ten-second verse, between the hand-off and the last look.
+const verseIn=2.5,verseOut=verseIn+10,songEnd=verseOut+1.65;
+const lyrics=[
+ [0,'يا كوثر، يا ضحكة عيوني',[0,.34,1.08,1.34,1.92]],
+ [2.5,'بين المغرب وتونس بحر',[0,.5,1.12,1.86]],
+ [5,'وإيدك لمّا تلمس إيدي',[0,.67,1.19,1.84]],
+ [7.5,'كلّ هالبحر يصير شبر',[0,.42,1.17,1.9]]
+];
+// Vowels and closed-mouth consonants timed inside each phrase.
+const syllables=[
+ [[.16,.3,1],[.49,.24,.67],[.81,.38,.98],[1.2,.22,.84],[1.45,.15,.54],[1.69,.3,.95],[1.99,.18,.56],[2.18,.18,.83],[2.36,.22,.41]],
+ [[.19,.29,.62],[.36,.15,.44],[.61,.16,.55],[.83,.21,.9],[1.02,.15,.32],[1.22,.18,.75],[1.41,.23,.97],[1.69,.25,.52],[2.1,.37,.88],[2.33,.13,.36]],
+ [[.11,.13,.46],[.32,.26,.62],[.51,.15,.48],[.77,.19,.67],[1.04,.23,.91],[1.31,.2,.85],[1.62,.23,.65],[1.92,.24,.56],[2.23,.36,.72]],
+ [[.19,.27,.64],[.53,.2,.84],[.83,.29,.87],[1.04,.13,.28],[1.25,.17,.47],[1.56,.36,.7],[1.86,.16,.4],[2.2,.33,.74]]
+];
+function makeHarbor(){
+ const view=new T.Scene(),rng=seeded(15731),pick=(a,b)=>a+rng()*(b-a);
+ view.background=C(0x28264d);
+ view.add(new T.HemisphereLight(0xffede7,0xffc6dc,1.06));
+ place(view,new T.DirectionalLight(0xffe2bf,1.94),47,79,91);
+ place(view,new T.DirectionalLight(0x9edcff,3.67),-74,42,-118);
+ place(view,new T.DirectionalLight(0xff899c,1.7),85,34,-65);
+ const marble=mat(0xefe5f7),navy=mat(0x213365),rim=mat(0xc28a52,{metalness:.18}),light=flat(0xffefbe),pearl=flat(0xfdebd2);
+ const batch=new Map(),temp=new T.Object3D(),paint=flat(0xffffff),foliage=mat(0xffffff);
+ const glow=flat(0xffffff,{map:softMap,blending:T.AdditiveBlending,transparent:true,opacity:.68,depthWrite:false});
+ const ball=new T.SphereGeometry(1,8,6);
+ function piece(g,m,color,x,y,z,a,b=a,c=a,spin=0){
+  const key=g.id+':'+m.id;
+  if(!batch.has(key))batch.set(key,{g,m,list:[]});
+  temp.position.set(x,y,z);temp.rotation.set(0,0,spin);temp.scale.set(a,b,c);temp.updateMatrix();
+  batch.get(key).list.push([temp.matrix.clone(),C(color)]);
+ }
+ function glowAt(x,y,z,r,tint=0xffb360){piece(planeG,glow,tint,x,y,z,r,r,1)}
+ const heavens=new T.ShaderMaterial({
+  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:['varying vec3 p;void main(){float v=p.y+.486;',
+   'vec3 dusk=mix(vec3(.96,.33,.28),vec3(.22,.105,.32),smoothstep(.02,.18,v));',
+   'gl_FragColor=vec4(mix(dusk,vec3(.009,.026,.113),smoothstep(.1,.36,v)),1.);',
+   '#include <colorspace_fragment>','}'].join('\n')
+ });
+ quad(view,heavens,0,600,-1300,6600,1440);
+ const moon=group(view,242,220,-1160);
+ mesh(moon,new T.CircleGeometry(55,72),pearl);
+ glowAt(242,220,-1166,485,0xffbd81);
+ glowAt(242,220,-1163,220,0xffd29f);
+ for(let i=0;i<440;i++){
+  const x=pick(-1470,1490),y=pick(124,634),r=pick(.5,2.2);
+  piece(ball,paint,0xffecdb,x,y,-1290,r,r,.7);
+  if(i%10===0)glowAt(x,y,-1289,r*16,0xfffaff);
+ }
+ const clockTime={value:0};
+ const sea=new T.ShaderMaterial({
+  uniforms:{sec:clockTime},
+  vertexShader:'varying vec2 p; void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:['varying vec2 p; uniform float sec; void main(){',
+   'float x=(p.x-.5)*36., y=p.y*107.;',
+   'float a=sin(y*2.1+sin(x*2.9+sec)+.9*sec);',
+   'float b=sin(x*4.+y*4.3+sec+sin(x*3.6+y));',
+   'float c=sin(x*2.-y*3.7+sec*1.3); float s=a+.48*b+.6*c;',
+   'vec3 col=mix(vec3(.014,.026,.094),vec3(.09,.22,.42),p.y*.82+.07*s);',
+   'col+=vec3(.08,.054,.1)*smoothstep(1.,1.58,s);',
+   'float stripe=exp(-pow(abs(x-2.*p.y-.16*s),2.)*2.3);',
+   'col+=vec3(1.,.52,.22)*stripe*(.24+smoothstep(.8,1.7,s));',
+   'gl_FragColor=vec4(col,1.);','#include <colorspace_fragment>','}'].join('\n')
+ });
+ quad(view,sea,0,-18,-776,3600,1380,-PI/2);
+ for(const side of sides){
+  for(let row=0;row<3;row++)for(let j=0;j<23;j++){
+   const x=side*(310+row*115+j*49+pick(0,34)),z=-1030+row*80+pick(-20,18);
+   const h=pick(42,114)+j*5-row*29;
+   if(h<10)continue;
+   const tint=[0x594972,0x3e3b6c,0x2c2b52][row];
+   piece(cube,paint,tint,x,h*.5-20,z,59,h,67);
+   if(j%5===0)piece(ball,paint,tint,x,h-21,z,27,24,27);
+   for(let y=2;y<h-28;y+=26)for(const q of sides){
+    if(rng()<.34)continue;
+    piece(cube,paint,0xffc576,x+q*14,y,z+34,6,11,2);
+    glowAt(x+q*14,y,z+35,40);
+   }
+  }
+  for(let i=0;i<49;i++){
+   const x=side*pick(65,508),y=pick(-16,10),z=pick(-1034,-822);
+   piece(ball,paint,0xffeb9e,x,y,z,2.4,2,1.3);glowAt(x,y,z+2,24);
+  }
+ }
+ // Tiled loggia, jasmine and bougainvillea climb the two carved columns.
+ quad(view,navy,0,-.15,37,930,276,-PI/2);
+ for(let i=-10;i<=10;i++)for(let j=-3;j<6;j++){
+  const x=i*32,z=j*32+12;
+  piece(cube,foliage,(i+j)%2?0x75779c:0x59597b,x,-.53,z,31.4,.96,31.4);
+  piece(cube,foliage,0xd2af8c,x,-.24,z,5,.5,5);
+ }
+ for(const side of sides){
+  const x=side*154,z=-61;
+  const col=group(view,x,0,z);
+  loft(col,marble,[[0,22,22],[12,23,23],[22,15,15],[209,13,13],[223,20,20],[239,25,25]]);
+  for(const y of [16,27,199,210,226])arc(col,rim,y,y>20&&y<220?15:22,y>20&&y<220?15:22,1.6);
+  for(let j=0;j<220;j++){
+   const y=pick(0,245),px=x+17*sin(.062*y)+pick(-12,12),pz=z+14+pick(-6,6);
+   piece(ball,foliage,j%2?0x22645e:0x366951,px,y,pz,6,11,4,pick(-1.2,1.2));
+   if(j%2===0)piece(ball,foliage,j%7?0xe54785:0xffebe0,px+pick(-8,8),y,pz+4,5.3,5.5,5.2);
+  }
+  for(let j=0;j<3;j++){
+   const h=178+27*j,px=side*(106+85*j),pz=-55-j*20;
+   pipe(view,rim,[px,h,pz],[px,355,pz],.78);
+   for(const dy of [-14,14]){
+    const ring=group(view,px,h+dy,pz);
+    mesh(ring,new T.CylinderGeometry(8,10,3,8),rim);
+   }
+   for(const q of sides)pipe(view,rim,[px+q*7.5,h-14,pz],[px+q*7.5,h+14,pz],.81);
+   mesh(view,new T.CylinderGeometry(6.6,6.6,24,10),light,px,h,pz);
+   glowAt(px,h,pz+9,112);
+  }
+ }
+ for(let k=0;k<2;k++){
+  const pts=[];
+  for(let j=-26;j<=26;j++){
+   const x=j*16,y=193+28*k+75*(1-cos(j*.161+k*.45)),z=-137-45*k;
+   pts.push([x,y,z]);
+   if(j%2===0){piece(ball,light,0xffffff,x,y-1,z,2,3,2);glowAt(x,y-1,z+2,34)}
+  }
+  line(view,rim,pts,.75);
+ }
+ for(const y of [9,64])box(view,marble,0,y,-92,730,6,10);
+ box(view,rim,0,68,-92,730,2,11);
+ for(let j=-21;j<=21;j++)piece(cube,marble,0xffffff,17*j,33,-92,4.2,61,4.2);
+ for(const {g,m,list} of batch.values()){
+  const obj=new T.InstancedMesh(g,m,list.length);
+  list.forEach(([matrix,c],i)=>{obj.setMatrixAt(i,matrix);obj.setColorAt(i,c)});view.add(obj);
+ }
+ const motes=new T.InstancedMesh(planeG,glow,104),lights=[];
+ motes.frustumCulled=false;view.add(motes);
+ for(let i=0;i<motes.count;i++){
+  lights.push([pick(-234,234),pick(0,250),pick(-127,36),pick(0,TAU)]);
+  motes.setColorAt(i,C(i%3?0xffbc76:0xffa6af));
+ }
+ const mouth=group(skull,0,5.61,10.73);mouth.visible=false;
+ const inside=oval(mouth,mat(0x481d29),0,0,.08,2.09,.24,.32);
+ const upper=oval(mouth,mat(0xaa595a),0,.24,.06,2.15,.29,.34);
+ const lower=oval(mouth,mat(0xba696a),0,-.22,.06,2.12,.33,.35);
+ const teeth=oval(mouth,mat(0xffe3d8),0,.017,.352,1.51,.148,.069);
+ function voice(open,round){
+  mouth.visible=true;mouth.scale.x=1-.23*round;
+  upper.position.y=.18+.21*open;lower.position.y=-.21-1.07*open;
+  inside.position.y=-.395*open;inside.scale.y=.09+.82*open;
+  teeth.visible=open>.4;teeth.position.y=.07+.13*open;
+ }
+ function motion(t){
+  clockTime.value=t;
+  lights.forEach(([x,y,z,p],i)=>{
+   temp.position.set(x+14*sin(.46*t+p),(y+t*5)%250,z+7*sin(t+p));
+   temp.rotation.set(0,0,0);temp.scale.setScalar(6+5*sin(t*1.94+p));temp.updateMatrix();
+   motes.setMatrixAt(i,temp.matrix);
+  });
+  motes.instanceMatrix.needsUpdate=true;
+ }
+ return {view,mouth,voice,motion};
+}
+function performVerse(t){
+ const layer=ui('songLines'),track=ui('songText'),song=trip.harbor;
+ if(t<0||t>=10){
+  layer.hidden=true;song.mouth.visible=false;return 0;
+ }
+ const i=Math.min(3,Math.floor(t/2.5)),[start,line,times]=lyrics[i],u=t-start;
+ layer.hidden=false;
+ if(trip.line!==i){
+  trip.line=i;track.replaceChildren();
+  for(const word of line.split(' ')){
+   const span=document.createElement('span');span.textContent=word;
+   track.append(span,' ');
+  }
+ }
+ for(let j=0;j<times.length;j++)track.children[j].className=u<times[j]?'':u<(times[j+1]??2.5)?'now':'sung';
+ ui('lyricTime').style.transform='scaleX('+clamp(u/2.5)+')';
+ layer.style.opacity=.48+.52*min(smooth(u/.18),smooth((2.5-u)/.16));
+ let open=0;
+ for(const [at,d,k] of syllables[i])open=max(open,k*smooth(1-abs(u-at)/(.76*d)));
+ song.voice(open,open*(.49+.49*sin(t*9)));
+ return open;
+}
+function serenade(t){
+ const {view,motion}=trip.harbor;
+ const ease=(a,b)=>smooth((t-a)/(b-a));
+ const beat=(a,b,c,d)=>ease(a,b)*(1-ease(c,d));
+ const ask=ease(.35,1.3),answer=ease(.84,1.98),touch=ease(1.28,2.04),end=ease(11.75,13.6);
+ const lookDown=beat(.35,1.28,1.94,2.74),sway=sin(2.53*t),breath=sin(1.72*t);
+ const heart=beat(4.4,5.84,8.02,9.36),smile=beat(7.43,8.74,10.02,11.46);
+ const emotional=beat(9.12,10.88,11.5,12.87);
+ const open=performVerse(t-verseIn);
+ time=t+.22;
+ for(let i=0;i<2;i++){
+  const s=i?-1:1,a=actors[i];
+  a.root.position.set(-s*(36-3.7*touch-4.8*end),0,0);a.root.rotation.y=s*(.98+.205*touch+.18*end);
+  for(const b of a.bones){b.shoulder.rotation.set(0,0,0);b.fingers.forEach(f=>f.rotation.x=f.restAngle)}
+  a.animate(.016,{phase:(.32+i*.5+.45*touch+.48*end)%1,walk:.23*sin(touch*PI)+.2*sin(end*PI),turn:0,still:0,greeting:1,lower:i?0:1.2*end});
+ }
+ skull.position.copy(originalSkull);head.position.copy(originalHead);
+ chest.rotation.set(.03+.062*ask*(1-touch)+.016*sway+.04*end,-.09*heart,.019*breath-.018*heart,'YXZ');
+ torso.rotation.set(.027+.033*smile+.02*breath,.034*sway,.026*breath+.032*end,'YXZ');
+ skull.rotation.set(.166+.42*lookDown-.18*emotional+.026*sway-.024*open,
+  .25-.095*touch+.085*end-.25*emotional+.034*breath,-.046-.052*heart+.02*sway,'YXZ');
+ head.rotation.set(-.172+.55*lookDown+.175*smile+.031*sin(2.44*t+.32),
+  -.31+.108*touch+.14*end+.223*smile+.026*breath,.05+.102*smile-.025*breath,'YXZ');
+ if(emotional>.88)guySkin.map=guySkin.emissiveMap=guyBlink;
+ if(smile>.92&&t<9.24)faceMat.map=faceMat.emissiveMap=closedEyes;
+ const reach=(i,sign,p,q,weight,curl)=>{
+  const a=actors[i];
+  if(weight>0)reachArm(a,a.bones.find(b=>b.s===sign),p,new T.Quaternion().setFromEuler(new T.Euler(...q,'ZXY')),weight,curl);
+ };
+ const h=100+15*answer+6*heart+7*end+sway*1.27;
+ // Both palms aim at the same moving midpoint. The fingers close after contact.
+ const mid=V(1.28*breath,h,23-2*end);
+ reach(0,-1,mid.clone().add(V(-4.7,-.6,0)),[-.29,.65,1.13],ask,.12+.36*touch);
+ reach(1,1,mid.clone().add(V(4.8,.42,.1)),[-.33,-.47,-1.22],answer,.09+.35*touch);
+ reach(0,1,chest.localToWorld(V(5,31+breath,19)),[-.32,.12,2.65],heart,.22);
+ reach(1,-1,torso.localToWorld(V(-6,37,17)),[-.24,-.35,-2.63],smile,.27);
+ motion(t);
+ const zoomIn=ease(.12,3.08),tight=beat(3.06,5.29,6.2,8.59),pull=ease(11.44,14.45);
+ const reaction=beat(6.14,8.58,9.4,11.99);
+ const dist=lerp(385,204,zoomIn)-49*tight-50*reaction+80*pull;
+ const target=V(-8*tight+10*reaction,105+32*zoomIn+6*tight+5*reaction-15*pull,6);
+ camera.position.set(-16+zoomIn*39+35*tight+19*sin(.58*t)-46*pull-90*reaction,target.y+14-7*tight,dist);
+ camera.lookAt(target);camera.updateMatrixWorld();renderer.render(view,camera);
+}
+
+// Servers carry only encrypted packets. The invitation secret stays after #.
 const roomHex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('');
 const freshId=(n=12)=>roomHex(crypto.getRandomValues(new Uint8Array(n)));
+const duoRoomKey='duo-steps:last-invite-v2',duoSessionKey='duo-steps:seat-v2';
+function readInvite(hash){
+ const match=/#r=([0-9a-f]{64})(?![0-9a-f])/i.exec(hash);
+ return match?.[1].toLowerCase()||'';
+}
 function invitation(){
- const code=location.hash.slice(1);
- if(/^r=[0-9a-f]{64}$/.test(code))return code.slice(2);
- const token=freshId(32);
- history.replaceState(null,'',location.pathname+location.search+'#r='+token);
+ let token=readInvite(location.hash);
+ if(!token&&!location.hash){
+  try{token=readInvite('#r='+localStorage.getItem(duoRoomKey))}catch{}
+ }
+ if(!token)token=freshId(32);
+ history.replaceState(null,'',location.pathname+'?v=duo-11#r='+token);
  return token;
 }
-async function connectDuo(token,who,callbacks){
+const duoBrokers=[
+ {url:'wss://demo.tbmq.io/mqtt',username:'demo',retain:true},
+ {url:'wss://broker.emqx.io:8084/mqtt',retain:false}
+];
+const roomDigest=async token=>roomHex(await crypto.subtle.digest('SHA-256',Uint8Array.from(token.match(/../g),h=>parseInt(h,16))));
+async function connectDuo(token,who,callbacks,servers=duoBrokers){
  const encoder=new TextEncoder(),decoder=new TextDecoder();
  const raw=Uint8Array.from(token.match(/../g),s=>parseInt(s,16));
- const topic='duoplay/v1/'+roomHex(await crypto.subtle.digest('SHA-256',raw)).slice(0,40);
+ const topic='duoplay/v2/'+(await roomDigest(token)).slice(0,40);
+ const parked=seat=>topic+'/p/'+seat;
  const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
- const id=freshId(8),joined=Date.now();
- let seq=0,ready=false,stopped=false,partner=null,lastSeen=0,lastMove=-1,connectedBefore=false;
- const seen=new Set();
- async function seal(type,data){
+ const id=freshId(8),joined=Date.now(),now=()=>Date.now();
+ const BACKGROUND=900000,GRACE=75000;
+ const lanes=servers.map(server=>({server,client:null,ready:false,retry:0,tries:0,echo:0,born:0}));
+ const seen=new Set(),retired=new Set(),live=()=>lanes.filter(l=>l.ready&&l.client?.connected);
+ let seq=0,stopped=false,relay=null,peer=null,hidden=false,generation=0;
+ let lastBeat=0,peerStatus='',parkPacket=null,challenge=freshId();
+ const remember=(set,n,size)=>{set.add(n);if(set.size>size)set.delete(set.values().next().value)};
+ async function seal(type,data,gen=generation){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const payload=encoder.encode(JSON.stringify({type,data,id,who,joined,at:Date.now(),n:seq++}));
-  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,payload));
+  const body=encoder.encode(JSON.stringify({type,data,id,who,joined,at:now(),n:seq++,v:2,gen}));
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body));
   const packet=new Uint8Array(12+cipher.length);
   packet.set(iv);packet.set(cipher,12);return packet;
  }
- const will={topic,payload:await seal('bye'),retain:false,qos:0};
- const pipe=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
-  clientId:'duo'+id,clean:true,reconnectPeriod:3500,connectTimeout:9500,keepalive:15,
-  resubscribe:false,queueQoSZero:false,forceNativeWebSocket:true,will
- });
- async function send(type,data){
-  if(stopped||!ready||!pipe.connected)return;
-  try{
-   const packet=await seal(type,data);
-   if(ready&&!stopped&&pipe.connected)pipe.publish(topic,packet,{qos:0,retain:false});
-  }catch{}
+ const farewell=await seal('bye');
+ async function preparePark(){
+  const gen=generation+1,packet=await seal('away',null,gen);
+  if(!stopped&&generation+1===gen)parkPacket=packet;
  }
- function offline(){
-  if(partner!==null){partner=null;lastMove=-1;callbacks.presence(false);}
+ await preparePark();
+ function publish(lane,channel,packet,retain=false,ttl=0){
+  if(!lane.ready||!lane.client?.connected)return;
+  try{
+   const opts={qos:0,retain};
+   if(ttl)opts.properties={messageExpiryInterval:ttl};
+   lane.client.publish(channel,packet,opts);
+  }catch{drop(lane)}
+ }
+ function clearPark(lane){
+  if(lane.server.retain)publish(lane,parked(who),new Uint8Array(0),true);
+ }
+ function announcePark(){
+  if(!parkPacket||stopped||!hidden)return;
+  for(const lane of live()){
+   if(lane.server.retain)publish(lane,parked(who),parkPacket,true,BACKGROUND/1000);
+   publish(lane,topic,parkPacket);
+  }
+ }
+ async function send(type,data){
+  if(stopped||!live().length)return;
+  const gen=generation;
+  const packet=await seal(type,data);
+  if(stopped||gen!==generation)return;
+  for(const lane of live())publish(lane,topic,packet);
+ }
+ function notify(){
+  const state=!peer?'offline':peer.away?'away':peer.confirmed?'online':'checking';
+  if(state===peerStatus)return;
+  const previous=peerStatus;
+  peerStatus=state;
+  callbacks.presence(state==='online'||state==='away',state,previous);
+ }
+ function expire(){
+  if(peer&&now()>peer.until){peer=null;notify();}
+ }
+ function connection(){
+  const ok=live().length>0;
+  if(!ok&&relay===null&&now()-joined<7500)return;
+  if(relay===ok)return;
+  relay=ok;
+  if(!ok&&peer&&!peer.away){peer.confirmed=false;challenge=freshId();notify();}
+  callbacks.connection(ok);
+ }
+ function ping(){
+  lastBeat=now();
+  if(hidden){announcePark();return;}
+  send('hello',{challenge});
+ }
+ function drop(lane,fast=false){
+  const c=lane.client;
+  lane.client=null;lane.ready=false;
+  if(c)try{c.end(true)}catch{}
+  if(stopped)return;
+  lane.retry=now()+(fast?0:Math.min(23000,1200*(2**Math.min(5,lane.tries++)))+Math.random()*650);
+  connection();
+ }
+ function dial(lane){
+  if(stopped||lane.client)return;
+  lane.born=now();
+  let c;
+  try{
+   c=lane.client=mqtt.connect(lane.server.url,{
+    ...(lane.server.username?{username:lane.server.username}:{}),
+    clientId:'duo'+freshId(9),protocolVersion:5,clean:true,reconnectPeriod:0,
+    connectTimeout:11500,keepalive:80,resubscribe:false,queueQoSZero:false,forceNativeWebSocket:true
+   });
+  }catch{drop(lane);return;}
+  const current=()=>!stopped&&lane.client===c;
+  const fail=()=>{if(current())drop(lane)};
+  c.on('error',fail);c.on('close',fail);
+  c.on('connect',()=>{
+   if(!current())return;
+   const subs=lane.server.retain?[topic,parked(1-who)]:[topic];
+   c.subscribe(subs,{qos:0},(error,list)=>{
+    if(!current())return;
+    if(error||!list?.length||list.some(x=>x.qos>=128)){fail();return;}
+    lane.ready=true;lane.echo=now();lane.tries=0;connection();
+    if(!hidden)clearPark(lane);
+    ping();
+   });
+  });
+  c.on('message',async(channel,packet,meta)=>{
+   if(!current()||packet.length<29||packet.length>2048)return;
+   const parking=channel===parked(1-who);
+   if(!parking&&(channel!==topic||meta.retain))return;
+   let m;
+   try{
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.subarray(0,12)},key,packet.subarray(12));
+    m=JSON.parse(decoder.decode(plain));
+   }catch{return;}
+   if(!current()||!m||typeof m.id!=='string'||!Number.isSafeInteger(m.n)||![0,1].includes(m.who))return;
+   if(m.id===id){lane.echo=now();return;}
+   if(retired.has(m.id)||parking&&m.type!=='away')return;
+   // A renewable lease uses broker expiry and local elapsed time, never a
+   // comparison of the two devices' wall clocks.
+   const lease=m.type==='away';
+   const nonce=m.id+'-'+m.n;
+   if(!lease&&seen.has(nonce))return;
+   if(!lease)remember(seen,nonce,1200);
+   if(m.who===who){
+    if(m.type==='hello')send('busy',{to:m.id});
+    if((m.type==='busy'&&m.data?.to===id)||m.type==='hello'){
+     if(m.joined>joined||m.joined===joined&&m.id>id)callbacks.busy();
+    }
+    return;
+   }
+   if(m.type==='busy')return;
+   if(m.type==='bye'){
+    remember(retired,m.id,48);
+    if(peer?.id===m.id){peer=null;notify();ping()}
+    return;
+   }
+   const gen=m.gen||0;
+   if(peer?.id===m.id&&gen<peer.gen)return;
+   if(lease){
+    if(peer&&peer.id!==m.id&&peer.confirmed&&now()-peer.heard<18000)return;
+    if(meta.retain&&peer?.id===m.id&&peer.away&&peer.gen===gen)return;
+    const ttl=Math.min(BACKGROUND,1000*(meta.properties?.messageExpiryInterval??BACKGROUND/1000));
+    if(!(ttl>0))return;
+    if(peer?.id!==m.id)peer={id:m.id,lastMove:-1,confirmed:false};
+    peer.away=true;peer.gen=gen;peer.heard=now();peer.until=now()+ttl;
+    notify();return;
+   }
+   const hello=m.type==='hello',reply=m.type==='here';
+   if(hello){
+    if(hidden)announcePark();
+    else send('here',{to:m.id,answer:m.data?.challenge});
+   }
+   const proved=reply&&m.v===2&&m.data?.to===id&&m.data?.answer===challenge;
+   if(peer?.id!==m.id){
+    if(!hello&&!proved)return;
+    if(peer&&peer.confirmed&&!proved){if(now()-lastBeat>300)ping();return;}
+    if(peer?.confirmed&&proved)remember(retired,peer.id,48);
+    peer={id:m.id,lastMove:-1,confirmed:false,gen};
+    if(!proved)ping();
+   }
+   if(!proved&&!hello&&!peer.confirmed)return;
+   if(gen>peer.gen||peer.away)peer.confirmed=false;
+   if(proved)peer.confirmed=true;
+   const wasAway=peer.away;
+   peer.gen=gen;peer.away=false;peer.heard=now();peer.until=now()+(peer.confirmed?GRACE:15000);
+   if(wasAway&&!proved)ping();
+   notify();
+   if(hello||reply||!peer.confirmed||hidden&&m.type!=='chat'&&m.type!=='read')return;
+   if(m.type==='move'){
+    if(m.n<=peer.lastMove)return;
+    peer.lastMove=m.n;
+   }
+   callbacks.receive(m.type,m.data);
+  });
+ }
+ function pulse(force=false){
+  if(stopped)return;
+  const t=now();
+  expire();
+  for(const lane of lanes){
+   if(lane.client&&(lane.ready?t-lane.echo>(hidden?150000:20000):t-lane.born>15500))drop(lane,true);
+   if(!lane.client&&(force||t>=lane.retry))dial(lane);
+  }
+  connection();
+  if(live().length&&(force||t-lastBeat>=(hidden?30000:peer?.confirmed?6500:3000)))ping();
+ }
+ function check(away=false,network=false){
+  if(stopped)return;
+  if(away){
+   if(!hidden){hidden=true;generation++;}
+   if(!parkPacket){
+    const g=generation;
+    seal('away',null,g).then(p=>{if(!stopped&&hidden&&generation===g){parkPacket=p;announcePark()}});
+   }
+   announcePark();return;
+  }
+  if(hidden){
+   hidden=false;generation++;parkPacket=null;preparePark();
+   challenge=freshId();
+   if(peer&&!peer.away){peer.confirmed=false;notify();}
+   for(const lane of live())clearPark(lane);
+  }
+  for(const lane of lanes)if(network||lane.ready&&now()-lane.echo>11000)drop(lane,true);
+  pulse(true);
  }
  function disconnect(){
   if(stopped)return;
-  stopped=true;clearInterval(timer);ready=false;
-  pipe.end(true);
+  stopped=true;clearInterval(timer);
+  for(const lane of lanes){
+   const client=lane.client;
+   if(!client)continue;
+   if(lane.ready){
+    clearPark(lane);publish(lane,topic,farewell);
+    try{client.end(false)}catch{}
+   }else try{client.end(true)}catch{}
+   lane.client=null;lane.ready=false;
+  }
  }
- pipe.on('error',err=>{console.warn('Room link',err.message);if(!stopped)callbacks.connection(false)});
- pipe.on('close',()=>{ready=false;if(!stopped){offline();callbacks.connection(false);}});
- pipe.on('connect',()=>{
-  if(stopped)return;
-  pipe.subscribe(topic,{qos:0},(error,list)=>{
-   if(stopped||error||!list?.length||list[0].qos===128){if(!stopped){console.warn('Room subscription',error?.message);callbacks.connection(false);}return;}
-   ready=true;callbacks.connection(true);send('hello');connectedBefore=true;
-  });
- });
- pipe.on('message',async(channel,packet,meta)=>{
-  if(stopped||channel!==topic||meta.retain||packet.length<29||packet.length>2048)return;
-  let m;
-  try{
-   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.subarray(0,12)},key,packet.subarray(12));
-   m=JSON.parse(decoder.decode(plain));
-  }catch{return;}
-  if(stopped||!m||m.id===id||typeof m.id!=='string'||!Number.isInteger(m.n)||![0,1].includes(m.who))return;
-  if(m.type==='bye'){if(partner===m.id)offline();return;}
-  if(!Number.isFinite(m.at)||Math.abs(Date.now()-m.at)>120000)return;
-  const nonce=m.id+'-'+m.n;
-  if(seen.has(nonce))return;
-  seen.add(nonce);if(seen.size>512)seen.delete(seen.values().next().value);
-  if(m.who===who){
-   if(m.type==='hello')send('busy',{to:m.id});
-   if((m.type==='busy'&&m.data?.to===id)||m.type==='hello'){
-    if(m.joined<joined||m.joined===joined&&m.id<id)callbacks.busy();
-   }
-   return;
-  }
-  if(m.type==='busy')return;
-  lastSeen=performance.now();
-  if(m.type==='hello')send('here');
-  if(partner!==m.id){partner=m.id;lastMove=-1;callbacks.presence(true);}
-  if(m.type==='move'){
-   if(m.n<=lastMove)return;lastMove=m.n;
-  }
-  callbacks.receive(m.type,m.data);
- });
- const timer=setInterval(()=>{
-  if(stopped)return;
-  if(partner!==null&&performance.now()-lastSeen>10800)offline();
-  if(ready)send(partner===null?'hello':'here');
-  if(!connectedBefore&&Date.now()-joined>10000)callbacks.connection(false);
- },3000);
- return {send,disconnect,check(){if(ready)send('hello');}};
+ const timer=setInterval(pulse,1000);
+ pulse(true);
+ return {send,disconnect,check};
 }
 
 const duo={me:-1,chat:false,link:null,remote:null,peer:false,broker:null,epoch:0,lastDraw:-80,lastSent:0,
- prev:'',lastSync:0,pending:new Map(),received:new Set(),words:[0,0],token:'',retry:0};
+ prev:'',lastSync:0,pending:new Map(),received:new Set(),words:[0,0],token:'',state:'checking',room:'',notice:0,announced:false};
 const duoNames=['Ayoub','Kawter'],loginForm=ui('entry'),username=ui('username'),chatBox=ui('chatPanel'),say=ui('say'),logBox=ui('chatLog');
 function sizeLobby(){
  const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight;
@@ -2941,7 +3366,9 @@ function paintLobby(now){
  renderer.render(view,camera);
 }
 function showLogin(error=''){
- ui('wedding').hidden=true;
+ ui('wedding').hidden=ui('song').hidden=true;
+ ui('connected').hidden=true;clearTimeout(duo.notice);
+ if(duo.me>=0)try{sessionStorage.removeItem(duoSessionKey)}catch{}
  ++duo.epoch;duo.link?.disconnect();duo.link=null;
  duo.remote=null;duo.peer=false;duo.me=-1;duo.prev='';duo.broker=null;
  duo.pending.clear();duo.received.clear();duo.words=[0,0];
@@ -2959,7 +3386,10 @@ function showLogin(error=''){
 }
 function joinAs(role){
  if(duo.me!==-1)return;
- ui('wedding').hidden=role!==0;
+ ui('wedding').hidden=ui('song').hidden=role!==0;
+ try{localStorage.setItem(duoRoomKey,duo.token)}catch{}
+ try{sessionStorage.setItem(duoSessionKey,duo.token+':'+role)}catch{}
+ duo.state='checking';duo.announced=false;
  const epoch=++duo.epoch;
  duo.me=role;duo.peer=false;duo.remote=null;duo.broker=null;
  username.blur();ui('welcome').hidden=true;stage.classList.remove('lobby');
@@ -2970,34 +3400,59 @@ function joinAs(role){
  size();refreshPresence();canvas.focus({preventScroll:true});
  const current=fn=>(...args)=>{if(duo.epoch===epoch)fn(...args);};
  connectDuo(duo.token,role,{
-  connection:current(ok=>{duo.broker=ok;refreshPresence();}),
-  presence:current(ok=>{
-   duo.peer=ok;duo.remote=null;duo.prev='';refreshPresence();
-   if(ok){flushWaiting();publishPose(true);}
+  connection:current(ok=>{
+   duo.broker=ok;
+   if(!ok){duo.announced=false;ui('connected').hidden=true;}
+   refreshPresence();
+   if(ok)setTimeout(current(()=>{if(!duo.peer&&duo.broker){duo.state='offline';refreshPresence();}}),5500);
+  }),
+  presence:current((ok,state)=>{
+   duo.peer=ok;duo.state=state;duo.remote=null;duo.prev='';refreshPresence();
+   if(state==='online'){
+    if(!duo.announced&&!document.hidden)celebrateLink();
+    flushWaiting();publishPose(true);
+   }else{duo.announced=false;ui('connected').hidden=true;}
   }),
   receive:current(hear),
   busy:current(()=>{if(!trip.running)showLogin('This player is already in the room.');})
- }).then(link=>{if(duo.epoch===epoch)duo.link=link;else link.disconnect()})
+ }).then(link=>{if(duo.epoch===epoch){duo.link=link;if(document.hidden)link.check(true);}else link.disconnect()})
  .catch(current(err=>{console.error('Room initialization',err.message);duo.broker=false;refreshPresence();}));
+}
+function celebrateLink(){
+ duo.announced=true;
+ const text='تم الاتصال بنجاح 💚 أيوب وكوثر معًا الآن';
+ const row=document.createElement('div');row.className='connectionLine';row.dir='rtl';row.lang='ar';
+ row.textContent=text;logBox.append(row);logBox.scrollTop=logBox.scrollHeight;
+ const banner=ui('connected');banner.textContent=text;banner.hidden=false;
+ clearTimeout(duo.notice);duo.notice=setTimeout(()=>banner.hidden=true,4800);
 }
 function refreshPresence(){
  if(duo.me<0)return;
+ const waiting=duo.broker===false?'reconnecting':duo.peer?'online':duo.broker&&duo.state==='offline'?'offline':'connecting…';
  for(let i=0;i<2;i++){
   const self=i===duo.me,label=ui('label'+i);
-  label.classList.toggle('me',self);label.classList.toggle('online',!self&&duo.peer);
-  ui('status'+i).textContent=self?(duo.broker===false?'reconnecting':'you'):(duo.peer?'online':'offline');
+  label.classList.toggle('me',self);label.classList.toggle('online',!self&&waiting==='online');
+  ui('status'+i).textContent=self?(duo.broker===false?'reconnecting':'you'):waiting;
  }
  ui('chatName').textContent=duoNames[1-duo.me];
- ui('chatState').textContent=duo.peer?'online':duo.broker===false?'Reconnecting…':duo.broker?'offline':'Connecting…';
+ ui('chatState').textContent=(waiting==='online'&&duo.state==='away'?'online · background':waiting)+' · '+duo.room;
+ ui('roomHint').hidden=waiting!=='offline';
 }
 function sendEvent(kind,data){
- if(duo.peer)duo.link?.send(kind,data);
+ if(!duo.peer||duo.state!=='online'||!duo.link)return;
+ if(kind==='song'||kind==='wedding'||kind==='rose'){
+  const id=freshId(),epoch=duo.epoch;duo.cue=id;
+  const deliver=()=>{if(duo.epoch===epoch&&duo.cue===id&&duo.state==='online')duo.link?.send(kind,{id})};
+  deliver();setTimeout(deliver,520);setTimeout(deliver,1400);
+ }else duo.link.send(kind,data);
 }
 function openChat(){
  if(duo.me<0||trip.running)return;
  release();duo.chat=true;chatBox.hidden=false;stage.classList.add('chatting');
  ui('talk').classList.remove('unread');ui('sendChat').disabled=!say.value.trim();
- positionChat();say.focus({preventScroll:true});
+ refreshPresence();positionChat();say.focus({preventScroll:true});
+ requestAnimationFrame(positionChat);
+ if(!duo.peer)duo.link?.check(false);
 }
 function positionChat(){
  if(!duo.chat)return;
@@ -3006,7 +3461,8 @@ function positionChat(){
  const center=(turned?(vp?.offsetTop||0):(vp?.offsetLeft||0))+width/2;
  const bottom=turned?(vp?.offsetLeft||0):max(0,sh-h-(vp?.offsetTop||0));
  chatBox.style.left=center+'px';chatBox.style.width=min(450,width-20)+'px';
- chatBox.style.bottom=bottom+5+'px';chatBox.style.maxHeight=max(110,height-10)+'px';
+ chatBox.style.bottom=bottom+5+'px';chatBox.style.maxHeight=max(86,height-10)+'px';
+ chatBox.classList.toggle('short',height<205);
  logBox.scrollTop=logBox.scrollHeight;
 }
 function closeChat(){
@@ -3029,13 +3485,21 @@ function addLine(i,text){
 }
 function flushWaiting(){
  for(const [id,m] of duo.pending){
-  if(!duo.peer){m.note.textContent='Waiting for '+duoNames[1-duo.me]+' · Keep game open';continue;}
+  if(!duo.peer||duo.state!=='online'||!duo.broker){m.note.textContent='Waiting for '+duoNames[1-duo.me]+' · Keep game open';continue;}
   if(performance.now()-m.sent<2600)continue;
   m.sent=performance.now();m.note.textContent='Sending…';sendEvent('chat',{id,text:m.text});
  }
 }
 function hear(kind,p){
  if(duo.me<0)return;
+ if(kind==='started'){if(duo.cue===p)duo.cue=null;return;}
+ if(kind==='song'||kind==='wedding'||kind==='rose'){
+  if(p?.id){
+   sendEvent('started',p.id);
+   if(duo.lastCue===p.id)return;
+   duo.lastCue=p.id;
+  }
+ }
  if(kind==='chat'){
   if(!p||typeof p.id!=='string'||!/^[0-9a-f]{24}$/.test(p.id)||typeof p.text!=='string'||!p.text.trim()||p.text.length>100)return;
   sendEvent('read',p.id);
@@ -3049,7 +3513,7 @@ function hear(kind,p){
   return;
  }
  if(trip.running)return;
- if(kind==='wedding'&&duo.me===1){startTrip(false,'wedding');return;}
+ if((kind==='wedding'||kind==='song')&&duo.me===1){startTrip(false,kind);return;}
  if(kind==='rose'){startTrip(false);return;}
  if(kind==='release'){dropHands(false);return;}
  if(!Array.isArray(p)||p.length!==5||!p.every(Number.isFinite))return;
@@ -3066,7 +3530,7 @@ function hear(kind,p){
  }
 }
 function publishPose(force=false){
- if(!duo.peer||trip.running||meet.mode!=='idle')return;
+ if(!duo.peer||duo.state!=='online'||trip.running||meet.mode!=='idle')return;
  const now=performance.now();if(!force&&now-duo.lastSent<130)return;
  duo.lastSent=now;
  const p=active.root.position,s=[p.x,p.z,active.face,active.kind,active.aim].map(n=>Math.round(n*100)/100);
@@ -3131,7 +3595,24 @@ function initDuo(){
  window.visualViewport?.addEventListener('resize',positionChat);
  window.visualViewport?.addEventListener('scroll',positionChat);
  ui('wedding').onclick=()=>{if(duo.me===0)startTrip(true,'wedding')};
+ ui('song').onclick=()=>{if(duo.me===0)startTrip(true,'song')};
  duo.token=invitation();
+ roomDigest(duo.token).then(hash=>{
+  duo.room='#'+hash.slice(0,6).toUpperCase();
+  ui('roomName').textContent='Room '+duo.room;
+  refreshPresence();
+ }).catch(()=>{ui('entryError').textContent='Please open the HTTPS link in a modern browser.'});
+ ui('pasteInvite').onclick=()=>{
+  const input=window.prompt('Paste the complete room link');
+  if(!input)return;
+  const token=readInvite(input);
+  if(!token){ui('entryError').textContent='Please paste the full link including #r=';return;}
+  if(token!==duo.token)location.hash='r='+token;
+ };
+ window.addEventListener('hashchange',()=>{
+  const token=readInvite(location.hash);
+  if(token&&token!==duo.token){duo.link?.disconnect();location.reload();}
+ });
  trip.place=makeTerrace();
  showLogin();
  loginForm.addEventListener('submit',e=>{
@@ -3142,18 +3623,35 @@ function initDuo(){
  });
  username.addEventListener('input',()=>ui('entryError').textContent='');
  ui('signOut').onclick=()=>showLogin();ui('talk').onclick=openChat;
- ui('dismiss').onclick=ui('chatShield').onclick=closeChat;
+ ui('dismiss').onclick=closeChat;
+ for(const i of [0,1])ui('label'+i).onclick=openChat;
  ui('copyInvite').onclick=ui('shareRoom').onclick=shareLink;
  say.addEventListener('input',()=>ui('sendChat').disabled=!say.value.trim());
  ui('composer').addEventListener('submit',e=>{
   e.preventDefault();const text=say.value.trim();if(!text||duo.me<0||!duo.chat)return;
   if(duo.pending.size>=16){ui('chatState').textContent='Waiting for delivery';return;}
   const note=addLine(duo.me,text);duo.pending.set(freshId(),{text,note,sent:-3000});
-  flushWaiting();say.value='';closeChat();
+  flushWaiting();say.value='';ui('sendChat').disabled=true;say.focus({preventScroll:true});positionChat();
  });
- window.addEventListener('pagehide',()=>{duo.link?.disconnect()});
- window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)duo.link?.check()});
+ function rest(){
+  duo.link?.check(true);duo.announced=false;
+ }
+ function wake(network=false){
+  if(document.hidden||duo.me<0)return;
+  duo.link?.check(false,network);size();positionChat();
+ }
+ window.addEventListener('pagehide',rest);
+ window.addEventListener('pageshow',e=>{if(e.persisted)wake(true)});
+ document.addEventListener('visibilitychange',()=>document.hidden?rest():wake());
+ document.addEventListener('freeze',rest);
+ document.addEventListener('resume',()=>wake());
+ window.addEventListener('focus',()=>wake());
+ window.addEventListener('online',()=>wake(true));
+ window.addEventListener('resize',positionChat);
+ try{
+  const seat=sessionStorage.getItem(duoSessionKey);
+  if(seat===duo.token+':0'||seat===duo.token+':1')joinAs(Number(seat.slice(-1)));
+ }catch{}
  setInterval(()=>{if(duo.me>=0)flushWaiting()},1600);
 }
 
@@ -3202,7 +3700,7 @@ function pickPoint(e,canSelect=false){
  setPointer(e);
  if(canSelect){
   const hit=hitTest(e);
-  if(hit>=5){if(actors[hit-5]!==active)openChat();return;}
+  if(hit>=5){openChat();return;}
   if(hit===4){lockDoor();return;}
   if(hit>=0){equip(hit);return;}
  }
