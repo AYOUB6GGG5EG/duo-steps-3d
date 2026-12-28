@@ -2431,8 +2431,7 @@ const lipDetails=[skull,head].map((root,i)=>{
  lips.visible=false;return lips;
 });
 function startTrip(local=true,kind='rose'){
- if(trip.running)return;
- if((kind==='wedding'||kind==='song')&&duo.me!==(local?0:1))return;
+ if(trip.running||duo.me<0)return;
  trip.wedding=kind==='wedding';
  trip.song=kind==='song';
  if(local)sendEvent(kind);closeChat();
@@ -3394,7 +3393,7 @@ function showLogin(error=''){
 }
 function joinAs(role){
  if(duo.me!==-1)return;
- ui('wedding').hidden=ui('song').hidden=role!==0;
+ ui('wedding').hidden=ui('song').hidden=false;
  duo.token=duo.room=digits(ui('roomCode').value);
  history.replaceState(null,'',location.pathname+'#'+duo.room);
  try{localStorage.setItem(duoRoomKey,duo.token)}catch{}
@@ -3548,12 +3547,12 @@ function hear(kind,p){
  if(duo.me<0)return;
  if(kind==='started'){if(duo.cue===p)duo.cue=null;return;}
  if(kind==='song'||kind==='wedding'||kind==='rose'){
+  if(p?.id&&duo.lastCue===p.id)return;
   if(trip.running)return false;
-  if(p?.id){
-   sendEvent('started',p.id);
-   if(duo.lastCue===p.id)return;
-   duo.lastCue=p.id;
-  }
+  if(p?.id)duo.lastCue=p.id;
+  duo.action='وصل '+eventTitle(kind)+' ✓';
+  startTrip(false,kind);
+  return;
  }
  if(kind==='chat'){
   if(!p||typeof p.id!=='string'||!/^[0-9a-f]{24}$/.test(p.id)||typeof p.text!=='string'||!p.text.trim()||p.text.length>100)return;
@@ -3569,8 +3568,6 @@ function hear(kind,p){
  }
  if(trip.running)return false;
  if(eventTitle(kind))duo.action='وصل '+eventTitle(kind)+' ✓';
- if((kind==='wedding'||kind==='song')&&duo.me===1){startTrip(false,kind);return;}
- if(kind==='rose'){startTrip(false);return;}
  if(kind==='release'){dropHands(false);return;}
  if(!Array.isArray(p)||p.length!==5||!p.every(Number.isFinite))return;
  if(kind==='hands'&&meet.mode==='idle'){
@@ -3654,8 +3651,7 @@ async function shareLink(){
 function initDuo(){
  window.visualViewport?.addEventListener('resize',positionChat);
  window.visualViewport?.addEventListener('scroll',positionChat);
- ui('wedding').onclick=()=>{if(duo.me===0)startTrip(true,'wedding')};
- ui('song').onclick=()=>{if(duo.me===0)startTrip(true,'song')};
+ for(const kind of ['wedding','song'])ui(kind).onclick=()=>startTrip(true,kind);
  const roomInput=ui('roomCode');
  duo.token=invitation();roomInput.value=duo.token;
  roomInput.addEventListener('input',()=>{ui('entryError').textContent='';roomInput.value=digits(roomInput.value).replace(/[^0-9]/g,'').slice(0,10)});
